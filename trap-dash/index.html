@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Trap Dash — Legend 100+ Edition</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="cyber">
+  <!-- LANDSCAPE ORIENTATION GUARD FOR MOBILE -->
+  <div id="rotateGuard">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>ROTATE TO LANDSCAPE</h2>
+      <p>Trap Dash plays in wide landscape mode so you can spot incoming betrayals!</p>
+    </div>
+  </div>
+
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HOME SCREEN OVERLAY -->
+    <div id="homeScreen">
+      <div class="home-top-bar">
+        <div class="pill coin-pill" id="homeCoins">🪙 0</div>
+        <div class="home-top-right">
+          <button class="pill" id="openMilestonesBtn">🏆 MILESTONES</button>
+          <button class="pill" id="openShopBtn">🛒 VAULT</button>
+        </div>
+      </div>
+
+      <div class="home-center">
+        <div class="home-badge">LEGEND EDITION • 100+ STAGES</div>
+        <h1 class="home-title">TRAP DASH</h1>
+        <p class="home-sub">Every Stage Breaks a New Rule. Trust Nothing.</p>
+
+        <div class="home-cards">
+          <div class="mode-card-wrap">
+            <button class="mode-card story-card" id="startStoryBtn">
+              <div class="card-tag story-tag" id="storyTag">CAMPAIGN • INTERACTIVE BOSS</div>
+              <div class="card-title" id="storyTitle">STORY — CH. 1</div>
+              <div class="card-desc">3-tap overload switches, crushers, turrets &amp; villain boss</div>
+            </button>
+            <button class="mini-select-btn" id="openStorySelectBtn">☰ STAGES</button>
+          </div>
+
+          <div class="mode-card-wrap">
+            <button class="mode-card primary" id="startChaosBtn">
+              <div class="card-tag" id="chaosTag">100+ ESCALATING STAGES</div>
+              <div class="card-title" id="chaosTitle">ENDLESS GAUNTLET</div>
+              <div class="card-desc">30 signature arcs + infinite tiered betrayals</div>
+            </button>
+            <button class="mini-select-btn" id="openChaosSelectBtn">☰ STAGES</button>
+          </div>
+
+          <div class="mode-card-wrap">
+            <button class="mode-card daily-card" id="openDailyModalBtn">
+              <div class="card-tag daily-tag" id="dailyTag">🔥 STREAK: 0D</div>
+              <div class="card-title" id="dailyTitle">DAILY RUSH</div>
+              <div class="card-desc" id="dailyDesc">Easy / Medium / Hard • Any 1 keeps streak!</div>
+            </button>
+            <div class="mini-select-spacer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-footer">
+        <div class="home-btn-row">
+          <button class="pill" id="homeThemeToggle">MODE: CYBER</button>
+          <button class="pill" id="homeAudioToggle">🔊 BGM: ON</button>
+          <button class="pill" id="homeHapticToggle">📳 VIBE: ON</button>
+        </div>
+        <div class="controls-hint">A/D or ◀▶ Move • W/Space Jump • S/▼ Duck • F/Enter Pulse/Tap • P Pause</div>
+      </div>
+    </div>
+
+    <!-- STAGE READY / PRESS START OVERLAY -->
+    <div id="stageStartOverlay" class="hidden">
+      <div class="ready-card">
+        <div class="ready-badge" id="readyStageNum">STAGE 001 • ARC 1</div>
+        <h2 class="ready-title" id="readyStageName">THE HOPPING EXIT</h2>
+        <p class="ready-tip" id="readyStageTip">Watch out for collapsing bridges!</p>
+
+        <div class="lifeline-bar" id="lifelineBar">
+          <button class="lifeline-btn" id="toggleShieldBtn">🛡 SHIELD (<span id="shieldCount">0</span>)</button>
+          <button class="lifeline-btn" id="toggleXrayBtn">👁 X-RAY (<span id="xrayCount">0</span>)</button>
+        </div>
+
+        <button id="stageStartBtn">▶ START STAGE</button>
+        <div class="ready-hint">or press SPACE / ENTER</div>
+      </div>
+    </div>
+
+    <!-- STORY DIALOGUE OVERLAY -->
+    <div id="dialogueOverlay" class="hidden">
+      <div class="dialogue-box">
+        <div class="portrait-frame" id="dialoguePortrait">🤖</div>
+        <div class="dialogue-content">
+          <div class="dialogue-header">
+            <span class="speaker-name" id="dialogueSpeaker">HERO</span>
+            <button class="skip-btn" id="dialogueSkipBtn">SKIP ⏭</button>
+          </div>
+          <p class="dialogue-text" id="dialogueText">...</p>
+          <div class="dialogue-actions">
+            <button id="dialogueNextBtn">CONTINUE ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <button class="pill" id="pauseBtn">⏸</button>
+        <div class="pill" id="levelLabel">STAGE 001</div>
+        <div class="pill" id="timerLabel">00.0s</div>
+        <div class="pill" id="deathLabel">FAILS: 0</div>
+        <div class="pill hidden" id="livesLabel">❤️❤️❤️</div>
+      </div>
+      <div class="hud-group">
+        <div class="pill coin-pill" id="hudCoins">🪙 0</div>
+        <button class="pill hidden" id="skipStageBtn">SKIP 500🪙</button>
+        <button class="pill" id="muteBtn">🔊</button>
+        <button class="pill" id="restartBtn">↻</button>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div id="progressBarWrap" class="hidden">
+      <div id="progressBarFill"></div>
+    </div>
+
+    <!-- STORY BOSS HEALTH BAR -->
+    <div id="bossHudWrap" class="hidden">
+      <div class="boss-hud-label" id="bossHudName">VILLAIN CORE • SHIELDED</div>
+      <div class="boss-bar-bg">
+        <div id="bossBarFill"></div>
+      </div>
+    </div>
+
+    <div id="tauntBanner">NICE TRY!</div>
+
+    <!-- MOBILE TOUCH CONTROLS -->
+    <div id="controls" class="hidden">
+      <div class="dpad">
+        <div class="ctrl-btn" id="btnLeft">◀</div>
+        <div class="ctrl-btn" id="btnRight">▶</div>
+      </div>
+      <div class="action-pad">
+        <div class="ctrl-btn hidden" id="btnAction">TAP!</div>
+        <div class="ctrl-btn" id="btnDuck">DUCK</div>
+        <div class="ctrl-btn" id="btnJump">JUMP</div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="pauseModal" class="modal-overlay hidden">
+      <div class="win-card">
+        <div class="ready-badge">PAUSED</div>
+        <h2 id="pauseStageTitle">STAGE 001</h2>
+        <p id="pauseStats">Time: 00.0s • Fails: 0</p>
+        <div class="modal-actions">
+          <button id="resumeBtn">▶ RESUME</button>
+          <button id="pauseRestartBtn" class="secondary-btn">↻ RESTART</button>
+          <button id="pauseThemeBtn" class="secondary-btn">🎨 THEME</button>
+          <button id="pauseHomeBtn" class="secondary-btn">⌂ HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY RUSH TIER SELECT MODAL -->
+    <div id="dailySelectModal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2 id="dailyModalTitle">DAILY RUSH #1</h2>
+            <div class="modal-sub" id="dailyModalSub">Clear ANY 1 difficulty today to keep your streak alive!</div>
+          </div>
+          <button class="pill close-btn" id="closeDailyModalBtn">✕</button>
+        </div>
+        <div class="daily-tier-grid">
+          <div class="tier-card easy-tier">
+            <div class="tier-badge">EASY • ~45s</div>
+            <h3>WARM-UP RUN</h3>
+            <p>Gentler trap rhythm, single betrayals, no chaser pressure. Great for protecting your streak!</p>
+            <div class="tier-reward" id="easyStatus">Reward: +35 🪙 + Streak</div>
+            <button class="shop-action-btn" id="playDailyEasyBtn">▶ PLAY EASY</button>
+          </div>
+          <div class="tier-card med-tier">
+            <div class="tier-badge">MEDIUM • ~55s</div>
+            <h3>BETRAYAL MIX</h3>
+            <p>Lying lasers, lag pulls, reflex eyes, and multi-wave rhythm shifts.</p>
+            <div class="tier-reward" id="medStatus">Reward: +60 🪙 + Streak</div>
+            <button class="shop-action-btn" id="playDailyMedBtn">▶ PLAY MEDIUM</button>
+          </div>
+          <div class="tier-card hard-tier">
+            <div class="tier-badge">HARD • ~65s</div>
+            <h3>NIGHTMARE RUSH</h3>
+            <p>Chaser pressure, falling HUD ambushes, heavy gravity &amp; hopping exit.</p>
+            <div class="tier-reward" id="hardStatus">Reward: +100 🪙 + Streak</div>
+            <button class="shop-action-btn" id="playDailyHardBtn">▶ PLAY HARD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE SELECT MODAL -->
+    <div id="stageSelectModal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2 id="stageSelectTitle">SELECT STAGE</h2>
+            <div class="modal-sub" id="stageSelectSub">Replay any unlocked stage or jump to your frontier</div>
+          </div>
+          <button class="pill close-btn" id="closeStageSelectBtn">✕</button>
+        </div>
+        <div class="stage-grid" id="stageSelectGrid"></div>
+      </div>
+    </div>
+
+    <!-- SHOP / SKIN VAULT MODAL -->
+    <div id="shopModal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2>SKIN &amp; LIFELINE VAULT</h2>
+            <div class="modal-sub">Spend coins on skins, death FX &amp; lifelines</div>
+          </div>
+          <div class="modal-header-right">
+            <span class="pill coin-pill" id="shopCoins">🪙 0</span>
+            <button class="pill close-btn" id="closeShopBtn">✕</button>
+          </div>
+        </div>
+        <div class="modal-tabs">
+          <button class="tab-btn active" data-tab="skins">HERO SKINS</button>
+          <button class="tab-btn" data-tab="fx">DEATH FX</button>
+          <button class="tab-btn" data-tab="items">LIFELINES</button>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </div>
+
+    <!-- MILESTONES MODAL -->
+    <div id="milestonesModal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2>DAILY RUSH MILESTONES</h2>
+            <div class="modal-sub" id="milestoneSub">Total Daily Clears: 0 • Current Streak: 0 🔥</div>
+          </div>
+          <button class="pill close-btn" id="closeMilestonesBtn">✕</button>
+        </div>
+        <div class="milestone-list" id="milestoneList"></div>
+      </div>
+    </div>
+
+
+    <!-- STORY MODE DIFFICULTY SELECTOR MODAL -->
+    <div id="storyModeModal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2>STORY CAMPAIGN — SELECT MODE</h2>
+            <div class="modal-sub">6 Massive Multi-Zone Chapters • Turrets, Crushers, Multi-Direction Traps &amp; Bosses</div>
+          </div>
+          <button class="pill close-btn" id="closeStoryModeBtn">✕</button>
+        </div>
+        <div class="daily-tier-grid">
+          <div class="tier-card easy-tier">
+            <div class="tier-badge">EASY MODE • UNLIMITED LIVES</div>
+            <h3>EXPLORER RUN</h3>
+            <p>Unlimited lives! Save Beacons lock your checkpoint &amp; weapon ammo so you can conquer the full story at your own pace.</p>
+            <div class="tier-reward">Save Beacons + Weapon Restore</div>
+            <button class="shop-action-btn" id="playStoryEasyBtn">▶ PLAY EASY MODE</button>
+          </div>
+          <div class="tier-card hard-tier">
+            <div class="tier-badge">CHALLENGE MODE • 3 LIVES</div>
+            <h3>HARDCORE SURVIVAL</h3>
+            <p>Only 3 Lives! Lose all 3 and your run ends—unless you spend 150 🪙 or watch a short revive video to continue right where you died!</p>
+            <div class="tier-reward">2× Story Coin Rewards!</div>
+            <button class="shop-action-btn" id="playStoryChallengeBtn">🔥 PLAY CHALLENGE (3 ❤️)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHALLENGE MODE OUT OF LIVES / REVIVE MODAL -->
+    <div id="reviveModal" class="modal-overlay hidden">
+      <div class="win-card">
+        <div class="ready-badge" style="color:#f43f5e;">OUT OF LIVES!</div>
+        <h2>0 LIVES REMAINING</h2>
+        <p id="reviveDesc">Continue right from your exact death spot, or restart the stage?</p>
+        <div class="modal-actions">
+          <button id="reviveVideoBtn" class="share-btn">🎬 WATCH VIDEO (+2 ❤️)</button>
+          <button id="reviveCoinBtn">🪙 150 REVIVE (+2 ❤️)</button>
+          <button id="reviveRestartBtn" class="secondary-btn">↻ RESTART STAGE</button>
+          <button id="reviveHomeBtn" class="secondary-btn">⌂ HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY / SHARE MODAL -->
+    <div id="winModal" class="modal-overlay hidden">
+      <div class="win-card">
+        <div class="ready-badge" id="winBadge">VICTORY</div>
+        <h2 id="winTitle">STAGE CONQUERED!</h2>
+        <p id="winStats">Total Fails: 0</p>
+        <div class="share-preview hidden" id="sharePreview"></div>
+        <div class="modal-actions">
+          <button id="nextStageBtn" class="hidden">NEXT STAGE ▶</button>
+          <button id="shareResultBtn" class="share-btn hidden">📤 SHARE SCORE</button>
+          <button id="playAgainBtn">PLAY AGAIN</button>
+          <button id="winHomeBtn" class="secondary-btn">HOME</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/daily.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
